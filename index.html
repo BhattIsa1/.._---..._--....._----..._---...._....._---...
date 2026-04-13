@@ -1,75 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Simple Cloak Browser</title>
-<style>
-body { font-family:sans-serif }
-.tabs { display:flex; gap:5px; margin:10px 0; }
-.tab { display:flex;align-items:center;background:#eee; border:1px solid #ccc; border-radius:4px 4px 0 0; padding:2px 7px; cursor:pointer;}
-.tab.active { background:#fff; border-bottom:1px solid #fff;}
-.tab img { width:16px; height:16px; margin-right:4px;}
-.close{color:#888;font-weight:bold;cursor:pointer;margin-left:5px;}
-iframe{width:100%; height:60vh; border:1px solid #ccc; border-top:none;}
-form{margin-bottom:8px;}
-input{margin:0 2px;}
-</style>
+  <meta charset="UTF-8">
+  <title>Cloaked Calc Launcher</title>
+  <style>
+    body { font-family: sans-serif; }
+    .row { display: flex; align-items: center; gap: 8px; margin: 20px 0 12px 0; }
+    .row img { width: 20px; height: 20px; }
+    input { margin-right: 4px; }
+    #header { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+  </style>
 </head>
 <body>
-<form onsubmit="launchTab();return false;">
-  <input id=icon-site placeholder="Icon site (e.g. google.com)" size=20>
-  <input id=cloak-site placeholder="Site to visit (e.g. calculator.com)" size=28>
-  <button type=submit>Launch Tab</button>
-</form>
-<div class="tabs" id="tabs"></div>
-<div id="iframes"></div>
+  <div class="row">
+    <input id="icon-site" placeholder="Favicon site (e.g. google.com)" size=18 oninput="updateHeader()">
+    <input id="title" placeholder="Title" size=14 oninput="updateHeader()">
+    <button onclick="launch()">Launch</button>
+  </div>
+  <div id="header">
+    <img id="favicon" src="https://www.google.com/favicon.ico" alt="icon">
+    <span id="label">Title</span>
+  </div>
+
 <script>
-let tabs=[], current=-1;
 function faviconUrl(domain) {
-  if(!domain) return 'https://www.google.com/favicon.ico';
-  return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(domain) + '&sz=64';
+  domain = domain.trim();
+  if (!domain) return 'https://www.google.com/favicon.ico';
+  return 'https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=64';
 }
-function validUrl(u){
-  if(/^https?:\/\//.test(u)) return u;
-  if(u.includes('.') && !/\s/.test(u)) return 'https://' + u;
-  return 'https://www.google.com/search?q='+encodeURIComponent(u);
+function updateHeader() {
+  const iconSite = document.getElementById('icon-site').value;
+  const title = document.getElementById('title').value || '';
+  document.getElementById('favicon').src = faviconUrl(iconSite);
+  document.getElementById('label').textContent = title;
 }
-function launchTab(){
-  const iconSite=document.getElementById('icon-site').value.trim();
-  const cloakSite=document.getElementById('cloak-site').value.trim();
-  if(!cloakSite) return;
-  const tab={
-    icon:faviconUrl(iconSite),
-    title:iconSite||'Site',
-    url:validUrl(cloakSite)
-  };
-  tabs.push(tab); current=tabs.length-1;
-  render();
-}
-function render(){
-  const tabsDiv=document.getElementById('tabs');
-  tabsDiv.innerHTML='';
-  tabs.forEach((t,i)=>{
-    const d=document.createElement('div');
-    d.className='tab'+(i===current?' active':'');
-    d.innerHTML=`<img src="${t.icon}" onerror="this.src='https://www.google.com/favicon.ico'"><span>${t.title}</span><span class="close" onclick="closeTab(${i})">&times;</span>`;
-    d.onclick=()=>{current=i;render();};
-    tabsDiv.appendChild(d);
-  });
-  const iframesDiv=document.getElementById('iframes');
-  iframesDiv.innerHTML='';
-  if(tabs[current]){
-    const f=document.createElement('iframe');
-    f.src=tabs[current].url;
-    iframesDiv.appendChild(f);
+// Always launches calculator.com in about:blank
+function launch() {
+  const url = "https://calculator.com/";
+  const w = window.open('about:blank');
+  if (w) {
+    w.document.write('<!DOCTYPE html><title>Calculator</title><script>location.replace("'+url+'")<\/script>');
+    w.document.close();
+  } else {
+    alert('Popup blocked! Please allow popups for this site.');
   }
 }
-function closeTab(i){
-  tabs.splice(i,1);
-  if(current>=tabs.length) current=tabs.length-1;
-  render();
-}
-render();
+updateHeader();
 </script>
 </body>
 </html>
